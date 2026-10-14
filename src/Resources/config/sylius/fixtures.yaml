@@ -25,3 +25,8 @@ sylius_fixtures:
                                 filterable: true
                                 searchable: true
                                 search_weight: 2
+                            jeans_size:
+                                option: 'jeans_size'
+                                filterable: true
+                                searchable: true
+                                search_weight: 2

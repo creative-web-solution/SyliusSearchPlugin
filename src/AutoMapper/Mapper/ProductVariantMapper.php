@@ -14,6 +14,8 @@ use Webmozart\Assert\Assert;
 
 class ProductVariantMapper implements MapperInterface
 {
+    use ScalarPropertiesMapperTrait;
+
     protected AutoMapperInterface $autoMapper;
 
     public function __construct(
@@ -31,8 +33,11 @@ class ProductVariantMapper implements MapperInterface
     {
         Assert::isInstanceOf(value: $entity, class: ProductVariantInterface::class);
 
-        /** @var VariantDTO $productVariantDto */
-        $productVariantDto = $this->autoMapper->map(source: $entity, target: $targetClass);
+        $productVariantDto = new $targetClass();
+
+        Assert::isInstanceOf(value: $productVariantDto, class: VariantDTO::class);
+
+        $productVariantDto->setData(name: $this->mapScalarProperties(autoMapper: $this->autoMapper, entity: $entity));
 
         $productVariantDto->setIsInStock(
             isInStock: $this->isProductVariantInStock(productVariant: $entity),

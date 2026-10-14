@@ -22,6 +22,8 @@ use Webmozart\Assert\Assert;
 
 class ProductMapper implements MapperInterface
 {
+    use ScalarPropertiesMapperTrait;
+
     private AutoMapperInterface $autoMapper;
 
     public function __construct(
@@ -43,9 +45,11 @@ class ProductMapper implements MapperInterface
     {
         Assert::isInstanceOf(value: $entity, class: ProductInterface::class);
 
-        $productDto = $this->autoMapper->map(source: $entity, target: $targetClass);
+        $productDto = new $targetClass();
 
         Assert::isInstanceOf(value: $productDto, class: ProductDTO::class);
+
+        $productDto->setData(name: $this->mapScalarProperties(autoMapper: $this->autoMapper, entity: $entity));
 
         $productDto->setData(
             name: 'images',
@@ -252,13 +256,15 @@ class ProductMapper implements MapperInterface
             /** @var ?ModelProductVariantInterface $variant */
             $variant = $this->productVariantResolver->getVariant(subject: $product);
 
+            if (!$variant instanceof ModelProductVariantInterface){
+                continue;
+            }
+
             $channelPricing = $variant->getChannelPricingForChannel(channel: $channel);
 
             $this->channelSimulationContext->setChannel(channel: null);
 
-            if (
-                !$variant instanceof ModelProductVariantInterface || null === $channelPricing
-            ) {
+            if (null === $channelPricing) {
                 continue;
             }
 
